@@ -13,6 +13,8 @@ class Status{
         virtual bool movement_restriction() {return false;};
         virtual bool blocking_use_ability() {return false;};
         virtual int damage_processing(int damage) {return damage;};
+        virtual int attack_increase() {return 0;};
+        virtual bool take_something() {return false;};
 
         virtual bool is_complete() const = 0;
         virtual bool merge_status(Status& other_status) = 0;

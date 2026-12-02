@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-#include "Status.h"
+#include "../Statuses/Status.h"
 
 class Robot;
 class GameState;

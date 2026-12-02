@@ -2,10 +2,10 @@
 #define HEALING_H
 
 #include "Ability.h"
-#include "Shield.h"
+#include "../Statuses/Shield.h"
 
-#include "Robot.h"
-#include "GameState.h"
+#include "../Robot.h"
+#include "../GameState.h"
 
 class Healing: public Ability{
     private:

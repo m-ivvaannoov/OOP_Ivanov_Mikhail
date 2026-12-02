@@ -2,10 +2,10 @@
 #define LONGSTRIKE_H
 
 #include "Ability.h"
-#include "Burning.h"
+#include "../Statuses/Burning.h"
 
-#include "Robot.h"
-#include "GameState.h"
+#include "../Robot.h"
+#include "../GameState.h"
 
 class LongStrike: public Ability{
     private:
@@ -18,7 +18,7 @@ class LongStrike: public Ability{
         bool has_target() const override;
         bool can_use(Robot& user, GameState& game_state, std::pair<int, int> target_pos) const override;
         void use_ability(Robot& user, GameState& game_state, std::pair<int, int> target_pos) override;
-        void upgrade() override;    
+        void upgrade() override;
 };
 
 #endif

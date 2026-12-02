@@ -2,10 +2,10 @@
 #define BLOWAROUND_H
 
 #include "Ability.h"
-#include "Overload.h"
+#include "../Statuses/Overload.h"
 
-#include "Robot.h"
-#include "GameState.h"
+#include "../Robot.h"
+#include "../GameState.h"
 
 class BlowAround: public Ability{
     private:

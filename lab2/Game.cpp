@@ -5,7 +5,7 @@ std::mt19937 gen(std::random_device{}());
 Game::Game(): game_state(Field()) {}
 
 void Game::start_game(){
-    std::uniform_int_distribution<> dis(0, 1); 
+    std::uniform_int_distribution<> dis(0, 1);
     
     Field& field = this->game_state.get_field();
     
@@ -122,32 +122,40 @@ bool Game::player_turn(){
         int begin_rank = player.get_rank();
         
         switch(action){
-            case Action::MoveUp: {
+            case Action::MoveUp:{
                 movement_cost = this->move_or_interaction(player, Direction::Up);
                 break;
             }
-            case Action::MoveDown: {
+            case Action::MoveDown:{
                 movement_cost = this->move_or_interaction(player, Direction::Down);
                 break;
             }
-            case Action::MoveLeft: {
+            case Action::MoveLeft:{
                 movement_cost = this->move_or_interaction(player, Direction::Left);
                 break;
             }
-            case Action::MoveRight: {
+            case Action::MoveRight:{
                 movement_cost = this->move_or_interaction(player, Direction::Right);
                 break;
             }
-            case Action::Ability: {
+            case Action::Ability:{
                 this->ability_use(player);
                 this->update_visibility();
                 break;
             }
-            case Action::Skip: {
+            case Action::Inventory:{
+                this->item_use(player);
+                break;
+            }
+            case Action::ChangeMode:{
+                this->render.mode_switch();
+                break;
+            }
+            case Action::Skip:{
                 player.process_status_turn_end();
                 return true;
             }
-            case Action::Exit: {
+            case Action::Exit:{
                 return false;
             }
         }
@@ -171,7 +179,7 @@ bool Game::player_turn(){
 }
 
 std::unique_ptr<Status> Game::create_random_status(){
-    std::uniform_int_distribution<> dis(0, 3);
+    std::uniform_int_distribution<> dis(0, 4);
     switch(dis(gen)){
         case 0:
             return std::make_unique<Slowdown>(1);
@@ -181,13 +189,29 @@ std::unique_ptr<Status> Game::create_random_status(){
             return std::make_unique<Burning>(3);
         case 3:
             return std::make_unique<Shield>(15);
+        case 4:
+            return std::make_unique<ItemObtaining>();
+    }
+    return nullptr;
+}
+
+std::unique_ptr<Item> Game::create_random_item(){
+    std::uniform_int_distribution<> dis(0, 2);
+    switch(dis(gen)){
+        case 0:
+            return std::make_unique<Wrench>();
+        case 1:
+            return std::make_unique<Batteries>();
+        case 2:
+            return std::make_unique<MachineGun>();
     }
     return nullptr;
 }
 
 void Game::ability_use(Robot& robot){
     if (robot.is_overloaded()){
-        std::cout << "Robot is overloaded!";
+        std::cout << "Robot is overloaded!\n";
+        robot.spend_energy(20);
         return;
     }
     auto& abilities = robot.get_abilities();
@@ -211,8 +235,30 @@ void Game::ability_use(Robot& robot){
             ability->use_ability(robot, this->game_state, target_pos);
         }
         else{
-            std::cout << "You cannot use this ability.";
+            std::cout << "You cannot use this ability.\n";
         }
+    }
+}
+
+void Game::item_use(Robot& robot){
+    auto& inventory = robot.get_inventory();
+    if (!inventory){
+        return;
+    }
+    auto& items = inventory->get_items();
+    if (items.empty()){
+        std::cout << "Inventory is empty!\n";
+        return;        
+    }
+    std::cout << "Inventory:\n";
+    for (int i = 0; i < items.size(); i++){
+        std::cout << i << " - " << items[i]->get_name() << "\n";
+    }
+    std::cout << "9 - Cancel.\n";
+    int choice;
+    std::cin >> choice;
+    if (choice >= 0 && choice < items.size()){
+        inventory->use_item(choice, robot);
     }
 }
 
@@ -254,7 +300,6 @@ void Game::level_up(){
         std::cin.clear();
         std::cin >> choice;
     }
-    
 
     ability_name = all_abilities[choice]->get_name();
     bool upgraded = false;
@@ -355,7 +400,18 @@ int Game::move_or_interaction(Robot& robot, Direction direction){
             return 0;
         }
         Cell& cell = this->game_state.get_field().get_cell(neighbor_coord);
-        robot.add_status(cell.take_random_status());
+        auto status = cell.take_random_status();
+        if (status && status->take_something()){
+            if (robot.is_player()){
+                auto item = this->create_random_item();
+                auto item_name = item->get_name();
+                robot.add_item(std::move(item));
+                std::cout << "You found item - " << item_name << "!\n";
+            }
+        }
+        else if (status){
+            robot.add_status(std::move(status));
+        }
         this->game_state.move_robot(&robot, neighbor_coord); 
         if (robot.is_player()){
             this->update_visibility();
@@ -368,7 +424,7 @@ int Game::move_or_interaction(Robot& robot, Direction direction){
 void Game::run(){
     this->start_game();
     this->update_visibility();
-    std::cout << "Controls: WASD - move/interaction, T - skip turn, U - use ability, L - exit\n";
+    std::cout << "Controls: WASD - move/interaction, T - skip turn, U - use ability, I - inventory, V - change render mode, L - exit\n";
     std::cout << "Guide: x - empty cell, # - blocked cell, ~ - slowing cell (move - 2 steps), * - slowing cell (move - 3 steps),\n";
     std::cout << "P - player robot, E - enemy robots, F - factory, f - broken factory.\n\n";
 
@@ -389,7 +445,7 @@ void Game::run(){
             return;
         }
         for (auto& robot: game_state.get_robots()){
-            robot.restore_energy();
+            robot.restore_energy(10);
         }
     }
 }

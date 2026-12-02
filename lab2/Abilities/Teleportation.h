@@ -3,8 +3,8 @@
 
 #include "Ability.h"
 
-#include "Robot.h"
-#include "GameState.h"
+#include "../Robot.h"
+#include "../GameState.h"
 
 #include <algorithm>
 

@@ -1,6 +1,6 @@
 #include "Burning.h"
 
-Burning::Burning(int duration): turns_left{std::max(duration, 1)}, damage{5} {}
+Burning::Burning(int duration): turns_left{duration}, damage{5} {}
 
 std::string Burning::get_name() const{
     return "Burning";
@@ -10,6 +10,7 @@ int Burning::turn_start_damage(){
     if (turns_left <= 0){
         return 0;
     }
+    turns_left--;
     return damage;
 }
 

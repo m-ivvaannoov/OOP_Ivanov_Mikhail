@@ -8,11 +8,14 @@ Robot::Robot(Robot_stats& stats){
     this->attack = std::max(stats.attack, 1);
     this->healing = std::max(stats.healing, 1);
     this->exp = 0;
-    this->exp_to_rank_up = 200; // времянка, мб потом более осмысленную систему сделаю
+    this->exp_to_rank_up = 200;
     this->rank = 1;
     this->speed = std::max(stats.speed, 1);
     this->vision = std::max(stats.vision, 1);
     this->playable = stats.playable;
+    if (this->is_player()){
+        this->inventory = std::make_unique<Inventory>();
+    }
 }
 
 int Robot::get_hp() const{
@@ -24,7 +27,11 @@ int Robot::get_max_hp() const{
 }
 
 int Robot::get_attack() const{
-    return this->attack;
+    int boost = 0;
+    for (auto& status: statuses){
+        boost += status->attack_increase();
+    }
+    return this->attack + boost;
 }
 
 int Robot::get_energy() const{
@@ -61,6 +68,10 @@ std::vector<std::unique_ptr<Ability>>& Robot::get_abilities(){
 
 std::vector<std::unique_ptr<Status>>& Robot::get_statuses(){
     return this->statuses;
+}
+
+std::unique_ptr<Inventory>& Robot::get_inventory(){
+    return this->inventory;
 }
 
 bool Robot::is_player() const{
@@ -161,8 +172,8 @@ void Robot::spend_energy(int energy_cost){
     this->energy -= energy_cost;
 }
 
-void Robot::restore_energy(){
-    this->energy = std::min(this->energy + 10, this->max_energy);
+void Robot::restore_energy(int energy){
+    this->energy = std::min(this->energy + energy, this->max_energy);
 }
 
 void Robot::add_ability(std::unique_ptr<Ability> ability){
@@ -179,4 +190,10 @@ void Robot::add_status(std::unique_ptr<Status> status){
         }
     }
     this->statuses.push_back(std::move(status));
+}
+
+void Robot::add_item(std::unique_ptr<Item> item){
+    if (this->inventory){
+        this->inventory->add_item(std::move(item));
+    }
 }

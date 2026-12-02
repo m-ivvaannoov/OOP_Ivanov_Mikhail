@@ -10,6 +10,8 @@ enum class Action {
     MoveRight,
     Skip,
     Ability,
+    Inventory,
+    ChangeMode,
     Exit,
     Invalid
 };

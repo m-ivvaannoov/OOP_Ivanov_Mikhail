@@ -56,7 +56,34 @@ void Render::render_game(GameState& game_state){
 
     for (int y = 0; y < height; y++){
         for (int x = 0; x < width; x++){
-            std::cout << output_field[y][x];
+            Cell& cell = field.get_cell(x, y);
+            std::string color = "";
+            if (cell.is_visible()){
+                switch(mode){
+                    case Mode::Normal:
+                        break;
+                    case Mode::Enemy_Highlight:
+                        if (!cell.is_free()){
+                            color = "\033[31m";
+                        }
+                        break;
+                    case Mode::Blocked_Highlight:
+                        if (cell.get_cell_type() == CellType::Blocked){
+                            color = "\033[91m";
+                        }
+                        break;
+                    case Mode::Status_Highlight:
+                        if (cell.get_status_count()){
+                            color = "\033[94m";
+                        }
+                        break;
+                }
+                if (output_field[y][x] == 'P'){
+                    color = "\033[93m";
+                }
+            }
+            std::cout << color << output_field[y][x];
+            std::cout << "\033[0m";
             if (x == width - 1){
                 std::cout << '\n';
             }
@@ -74,4 +101,22 @@ void Render::display_player_stats(GameState& game_state){
     std::cout << "Energy: " << player.get_energy() << '/' << player.get_max_energy() << '\n';
     std::cout << "EXP: " << player.get_exp() << '/' << player.get_exp_to_rank() << '\n';
     std::cout << "Rank: " << player.get_rank() << '\n';
+}
+
+void Render::mode_switch(){
+    switch(this->mode){
+        case Mode::Normal:
+            mode = Mode::Enemy_Highlight;
+            break;
+        case Mode::Enemy_Highlight:
+            mode = Mode::Blocked_Highlight;
+            break;
+        case Mode::Blocked_Highlight:
+            mode = Mode::Status_Highlight;
+            break;
+        case Mode::Status_Highlight:
+            mode = Mode::Normal;
+            break;
+
+    }
 }

@@ -16,6 +16,12 @@
 #include "Statuses/Overload.h"
 #include "Statuses/Burning.h"
 #include "Statuses/Shield.h"
+#include "Statuses/IncreaseAttack.h"
+#include "Statuses/ItemObtaining.h"
+
+#include "Inventory/Wrench.h"
+#include "Inventory/Batteries.h"
+#include "Inventory/MachineGun.h"
 
 #include <random>
 
@@ -34,7 +40,9 @@ class Game{
         void enemy_turn();
 
         std::unique_ptr<Status> create_random_status();
+        std::unique_ptr<Item> create_random_item();
         void ability_use(Robot& robot);
+        void item_use(Robot& robot);
         void level_up();
         int move_or_interaction(Robot& robot, Direction direction);
     public:

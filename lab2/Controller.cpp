@@ -23,6 +23,12 @@ Action Controller::get_action(){
         case 'U':
         case 'u':
             return Action::Ability;
+        case 'I':
+        case 'i':
+            return Action::Inventory;
+        case 'V':
+        case 'v':
+            return Action::ChangeMode;
         case 'L':
         case 'l':
             return Action::Exit;

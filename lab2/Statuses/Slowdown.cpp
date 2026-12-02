@@ -1,6 +1,6 @@
 #include "Slowdown.h"
 
-Slowdown::Slowdown(int duration): turns_left{std::max(duration, 1)} {}
+Slowdown::Slowdown(int duration): turns_left{duration} {}
 
 std::string Slowdown::get_name() const{
     return "Slowdown";

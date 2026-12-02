@@ -72,9 +72,9 @@ std::unique_ptr<Status> Cell::take_random_status(){
     std::mt19937 gen(std::random_device{}());
     std::uniform_int_distribution<> dis(0, this->get_status_count() - 1);
 
-    int status_idx = dis(gen);
-    auto status = std::move(statuses[status_idx]);
-    this->statuses.erase(statuses.begin() + status_idx);
+    int status_index = dis(gen);
+    auto status = std::move(statuses[status_index]);
+    this->statuses.erase(statuses.begin() + status_index);
     return status;
 }
 

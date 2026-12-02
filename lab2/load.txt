@@ -1,0 +1,1 @@
+g++ -std=c++17 *.cpp Abilities/*.cpp Statuses/*.cpp Inventory/*.cpp -o game.exe

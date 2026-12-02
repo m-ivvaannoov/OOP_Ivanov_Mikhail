@@ -3,6 +3,8 @@
 
 #include "Abilities/Ability.h"
 #include "Statuses/Status.h"
+#include "Inventory/Inventory.h"
+#include "Inventory/Item.h"
 
 #include <vector>
 #include <algorithm>
@@ -25,6 +27,7 @@ class Robot{
         bool playable;
         std::vector<std::unique_ptr<Ability>> abilities;
         std::vector<std::unique_ptr<Status>> statuses;
+        std::unique_ptr<Inventory> inventory;
     public:
         struct Robot_stats{
             int max_hp;
@@ -50,6 +53,7 @@ class Robot{
         int get_vision() const;
         std::vector<std::unique_ptr<Ability>>& get_abilities();
         std::vector<std::unique_ptr<Status>>& get_statuses();
+        std::unique_ptr<Inventory>& get_inventory();
 
         bool is_player() const;
         bool is_alive() const;
@@ -67,9 +71,10 @@ class Robot{
 
         void increase_exp();
         void spend_energy(int energy_cost);
-        void restore_energy();
+        void restore_energy(int energy);
         void add_ability(std::unique_ptr<Ability> ability);
         void add_status(std::unique_ptr<Status> status);
+        void add_item(std::unique_ptr<Item> item);
 };
 
 #endif

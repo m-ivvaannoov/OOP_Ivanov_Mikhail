@@ -1,0 +1,11 @@
+MoveUp W
+MoveDown S
+MoveLeft A
+MoveRight D
+Skip T
+Ability U
+Inventory I
+ChangeMode V
+Save P
+Load O
+Exit L
